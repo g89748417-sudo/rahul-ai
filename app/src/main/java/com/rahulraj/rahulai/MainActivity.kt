@@ -15,12 +15,17 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Movie
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -62,6 +67,7 @@ fun RahulAiApp(vault: KeyVault) {
     var openSettings by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    var selectedFeature by remember { mutableStateOf<String?>(null) }
     var messages by remember { mutableStateOf(listOf<ChatMessage>()) }
     val scope = rememberCoroutineScope()
 
@@ -161,6 +167,16 @@ fun RahulAiApp(vault: KeyVault) {
                             Text("Ask a question, explore an idea, or get something done.", color = Muted, fontSize = 14.sp)
                             Spacer(Modifier.height(22.dp))
                             Text("Choose Gemini or ChatGPT below to get started.", color = Accent, fontSize = 12.sp)
+                            Spacer(Modifier.height(26.dp))
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                FeatureTile("Create image", Icons.Default.Image, Modifier.weight(1f)) { selectedFeature = "Image generation" }
+                                FeatureTile("Analyze files", Icons.Default.Description, Modifier.weight(1f)) { selectedFeature = "File upload and analysis" }
+                            }
+                            Spacer(Modifier.height(10.dp))
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                FeatureTile("Create video", Icons.Default.Movie, Modifier.weight(1f)) { selectedFeature = "Video generation" }
+                                FeatureTile("Voice chat", Icons.Default.Mic, Modifier.weight(1f)) { selectedFeature = "Voice conversations" }
+                            }
                         }
                     }
                 } else {
@@ -187,6 +203,15 @@ fun RahulAiApp(vault: KeyVault) {
         if (openSettings) {
             SettingsDialog(vault, onClose = { openSettings = false })
         }
+        selectedFeature?.let { feature ->
+            AlertDialog(
+                onDismissRequest = { selectedFeature = null },
+                containerColor = Panel,
+                title = { Text(feature, color = MainText, fontWeight = FontWeight.Bold) },
+                text = { Text("This module is part of the Rahul AI roadmap. The next development stages will connect it to a supported provider and add its full workflow.", color = Muted) },
+                confirmButton = { TextButton(onClick = { selectedFeature = null }) { Text("Got it", color = Accent) } }
+            )
+        }
     }
 }
 
@@ -200,6 +225,27 @@ fun ProviderChip(label: String, selected: Boolean, onClick: () -> Unit) {
     ) {
         Text(label, color = if (selected) Color.White else Muted, fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 15.dp, vertical = 8.dp))
+    }
+}
+
+@Composable
+fun FeatureTile(label: String, icon: ImageVector, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier.height(76.dp),
+        color = Panel,
+        shape = RoundedCornerShape(16.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF293550))
+    ) {
+        Row(
+            Modifier.fillMaxSize().padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            Icon(icon, contentDescription = null, tint = Accent, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(label, color = MainText, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        }
     }
 }
 
