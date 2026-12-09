@@ -265,7 +265,7 @@ private object AiClient {
             JSONObject().put("parts", JSONArray().put(JSONObject().put("text", prompt)))
         )).toString().toRequestBody(jsonType)
         val request = Request.Builder()
-            .url("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent")
+            .url("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent")
             .addHeader("x-goog-api-key", key)
             .post(body).build()
         client.newCall(request).execute().use { response ->
